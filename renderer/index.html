@@ -19,34 +19,44 @@
       <img src="icon.png" alt="Channel Control Room icon">
       <div>
         <div class="brand-name">Channel<br>Control Room</div>
-        <div class="brand-ver" id="brand-version">v1.1.0</div>
+        <div class="brand-ver" id="brand-version">v1.2.0</div>
       </div>
     </div>
     <div class="switcher">
       <label for="account-switcher">Account workspace</label>
       <select id="account-switcher" title="Each account is a separate workspace: own queue, numbers and verdicts. All accounts = overview."></select>
     </div>
+    <div class="lang-toggle" role="group" aria-label="Zubaan / Language">
+      <button id="lang-en" title="English">English</button>
+      <button id="lang-ur" title="Roman Urdu">Roman Urdu</button>
+    </div>
     <nav id="nav" aria-label="Main screens">
-      <button data-screen="dashboard" class="active" title="Dashboard (Ctrl+1)"><span class="nav-ic">▦</span>Dashboard<kbd>Ctrl+1</kbd></button>
-      <button data-screen="accounts" title="Accounts — your own API keys (Ctrl+2)"><span class="nav-ic">⚿</span>Accounts<kbd>Ctrl+2</kbd></button>
-      <button data-screen="queue" title="Queue / Workflow (Ctrl+3)"><span class="nav-ic">☰</span>Queue<kbd>Ctrl+3</kbd></button>
-      <button data-screen="automation" title="Automation runner (Ctrl+4)"><span class="nav-ic">▶</span>Automation<kbd>Ctrl+4</kbd></button>
-      <button data-screen="niches" title="Niche Research (Ctrl+5)"><span class="nav-ic">◎</span>Niche Research<kbd>Ctrl+5</kbd></button>
-      <button data-screen="verdicts" title="48-hour Verdicts (Ctrl+6)"><span class="nav-ic">⚖</span>48h Verdicts<kbd>Ctrl+6</kbd></button>
-      <button data-screen="learn" title="Learn guide (Ctrl+7)"><span class="nav-ic">✎</span>Learn<kbd>Ctrl+7</kbd></button>
-      <button data-screen="settings" title="Settings (Ctrl+8)"><span class="nav-ic">⚙</span>Settings<kbd>Ctrl+8</kbd></button>
-      <button data-screen="quality" title="Quality Profile / Quality Gate (Ctrl+9)"><span class="nav-ic">✓</span>Quality Gate<kbd>Ctrl+9</kbd></button>
-      <button data-screen="about" title="About + Changelog (Ctrl+0)"><span class="nav-ic">ⓘ</span>About<kbd>Ctrl+0</kbd></button>
+      <button data-screen="home" class="active"><span class="nav-ic">⌂</span><span class="nav-label" data-i18n="home">Home</span></button>
+      <button data-screen="dashboard"><span class="nav-ic">▦</span><span class="nav-label" data-i18n="channels">My Channels</span></button>
+      <button data-screen="queue"><span class="nav-ic">☰</span><span class="nav-label" data-i18n="queue">Video Queue</span></button>
+      <button data-screen="niches"><span class="nav-ic">◎</span><span class="nav-label" data-i18n="niches">New Niches</span></button>
+      <button data-screen="advanced"><span class="nav-ic">⚙</span><span class="nav-label" data-i18n="advanced">Advanced</span></button>
+      <button data-screen="settings"><span class="nav-ic">✎</span><span class="nav-label" data-i18n="settings">Settings</span></button>
+      <div id="nav-advanced-group" class="hidden">
+        <button data-screen="automation"><span class="nav-ic">▶</span><span class="nav-label">Automation</span></button>
+        <button data-screen="accounts"><span class="nav-ic">⚿</span><span class="nav-label">Accounts / API keys</span></button>
+        <button data-screen="quality"><span class="nav-ic">✓</span><span class="nav-label">Quality Gate</span></button>
+        <button data-screen="verdicts"><span class="nav-ic">⚖</span><span class="nav-label">48h Verdicts</span></button>
+        <button data-screen="learn"><span class="nav-ic">✎</span><span class="nav-label">Learn</span></button>
+        <button data-screen="about"><span class="nav-ic">ⓘ</span><span class="nav-label">About</span></button>
+      </div>
     </nav>
-    <div class="side-note">Local app. Your keys and data stay on this computer.<br>Shortcuts: Ctrl+1…9, Ctrl+0 screens · Ctrl+L log</div>
+    <div class="side-note">Your data stays on this computer.</div>
   </aside>
   <div id="content">
     <header id="topbar">
-      <div class="top-title"><img src="icon.png" alt=""><span>Channel Control Room</span><span class="ver-pill" id="top-version">v1.1.0</span></div>
-      <div class="top-screen" id="top-screen">Dashboard</div>
+      <div class="top-title"><img src="icon.png" alt=""><span>Channel Control Room</span><span class="ver-pill" id="top-version">v1.2.0</span></div>
+      <div class="top-screen" id="top-screen">Home</div>
     </header>
     <main id="main">
-      <section id="screen-dashboard" class="screen"></section>
+      <section id="screen-home" class="screen"></section>
+      <section id="screen-dashboard" class="screen hidden"></section>
+      <section id="screen-advanced" class="screen hidden"></section>
       <section id="screen-accounts" class="screen hidden"></section>
       <section id="screen-queue" class="screen hidden"></section>
       <section id="screen-automation" class="screen hidden"></section>
@@ -85,6 +95,7 @@
     </div>
   </div>
 </div>
+<div id="wizard-backdrop" class="hidden"><div id="wizard" role="dialog" aria-modal="true"></div></div>
 <script src="app.js"></script>
 </body>
 </html>

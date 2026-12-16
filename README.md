@@ -1,7 +1,7 @@
 # Channel Control Room (Windows desktop app)
 
-Professional multi-platform channel management for creators. English UI,
-dark theme, local-first: everything runs on your own computer and your
+Professional multi-platform channel management for creators. Simple Mode by
+default (plain English first, Roman Urdu optional toggle), dark theme, local-first: everything runs on your own computer and your
 data never leaves it.
 
 **Install once, update by version** — like normal software. The exe is NOT
@@ -10,7 +10,7 @@ through the built-in auto-updater.
 
 ## Install (once)
 
-1. Double-click `ChannelControlRoom-Setup-1.1.0.exe`.
+1. Double-click `ChannelControlRoom-Setup-1.2.0.exe`.
 2. Windows SmartScreen may warn because the installer is not code-signed:
    click **More info → Run anyway** (only for an installer you downloaded
    from the official GitHub Release).
@@ -73,6 +73,29 @@ through the built-in auto-updater.
 Shortcuts: **Ctrl+1…Ctrl+9** switch screens, **Ctrl+L** shows/hides the
 Process Log. The status bar always shows work folder, connected accounts and
 the last automation/update state.
+
+## What's new in 1.2.0 — Simple Mode (December 2026)
+
+The tool was too complicated, so it is now simple by default:
+
+- **First-run wizard** in simple plain English (Roman Urdu toggle optional): Welcome → add your
+  first channel (big platform buttons: YouTube / Facebook / Instagram /
+  TikTok / X, name, handle) → choose your work folder → done. Skippable,
+  and Home offers "Finish setup" to resume where you left off.
+- **Simple Home** with only 3 big actions: **Today** (today board),
+  **Add a channel**, **Explore niches** — big text, big buttons, one
+  plain line under each.
+- **Language toggle** English (default) / Roman Urdu in the sidebar and Settings,
+  across Home, Channels, Queue basics, Niches and Settings basics.
+- **Advanced / Zyada options** hides Automation, Accounts/API keys, Quality
+  Gate, Verdicts, Learn and About behind one sidebar item. Simple sidebar:
+  Home, My Channels, Video Queue, New Niches, Advanced, Settings.
+  Simple Mode can be switched off in Settings to show everything.
+- Every screen starts with a one-line simple-English help line
+  ("What this screen is for: …") with a ? button.
+- All existing features, data and safety rules are unchanged; existing
+  installs keep their channels/queue/verdicts/keys and are not forced
+  through the wizard.
 
 ## What's new in 1.1.0 (December 2026)
 

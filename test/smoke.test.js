@@ -105,9 +105,10 @@ test('v1.1.0: example scored niches ship with evidence + sources', () => {
 test('v1.1.0: version + changelog consistent; existing installs get niches once', () => {
   const { APP_VERSION, CHANGELOG } = require('../lib/meta');
   const pkg = require('../package.json');
-  assert.equal(APP_VERSION, '1.1.0');
+  assert.equal(APP_VERSION, '1.2.0');
   assert.equal(pkg.version, APP_VERSION);
-  assert.equal(CHANGELOG[0].version, '1.1.0');
+  assert.equal(CHANGELOG[0].version, '1.2.0');
+  assert.ok(CHANGELOG.some((c) => c.version === '1.1.0'));
   assert.ok(CHANGELOG.some((c) => c.version === '1.0.0'));
 
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ccr-up-'));
@@ -209,4 +210,55 @@ test('quality gate: standards locked, upload blocked until QA complete', () => {
   assert.equal(uploadGate(full, 'Scheduled', STAGES).allowed, true);
   const d = seedData();
   assert.deepEqual(d.queue, []); // clean starter ships no queue items
+});
+
+test('v1.2.0 Simple Mode: defaults, language toggle, wizard state, nav shape', () => {
+  const { SIMPLE_NAV, ADVANCED_SCREENS, STRINGS, SCREEN_HELP, tr, defaultSimpleSettings, normalizeSimpleSettings, wizardNext } = require('../lib/simple');
+  assert.deepEqual(SIMPLE_NAV, ['home', 'dashboard', 'queue', 'niches', 'advanced', 'settings']);
+  assert.deepEqual(ADVANCED_SCREENS, ['automation', 'accounts', 'quality', 'verdicts', 'learn', 'about']);
+  const d = seedData();
+  assert.equal(d.settings.language, 'en'); // simple English default (Tabraiz correction 16 Dec)
+  assert.equal(d.settings.simpleMode, true);
+  assert.deepEqual(d.settings.wizard, { step: 0, done: false, skipped: false, platform: 'youtube' });
+  assert.equal(tr('ur', 'addChannel'), 'Channel add karo');
+  assert.equal(tr('en', 'addChannel'), 'Add a channel');
+  assert.equal(tr('xx', 'today'), STRINGS.en.today); // unknown language falls back to English
+  assert.equal(tr('en', 'today'), 'Today');
+  assert.equal(tr('en', 'addChannel'), 'Add a channel');
+  assert.equal(tr('en', 'seeNiche'), 'Explore niches');
+  for (const screen of [...SIMPLE_NAV, ...ADVANCED_SCREENS]) assert.ok(SCREEN_HELP[screen].includes('What this screen is for'), screen);
+  // wizard flow: welcome -> channel -> folder -> done; skip/resume/back
+  let w = defaultSimpleSettings().wizard;
+  w = wizardNext(w, 'next'); assert.equal(w.step, 1);
+  w = wizardNext(w, 'next'); assert.equal(w.step, 2);
+  w = wizardNext(w, 'back'); assert.equal(w.step, 1);
+  w = wizardNext(w, 'skip'); assert.equal(w.skipped, true);
+  w = wizardNext(w, 'resume'); assert.deepEqual([w.skipped, w.step], [false, 1]); // resumes where left off
+  w = wizardNext(wizardNext(w, 'next'), 'next');
+  assert.deepEqual([w.step, w.done], [3, true]);
+  // migration: existing user with channels is not forced through wizard; data untouched
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ccr-simple-'));
+  const file = path.join(dir, 'data.json');
+  const old = seedData();
+  delete old.settings.language; delete old.settings.simpleMode; delete old.settings.wizard;
+  old.channels = [{ id: 'mine', platform: 'youtube', name: 'My Channel', handle: '@mine', niche: 'Test', status: 'Active', videos: 3, views: 100, subs: 77, publicTime: '21:00 daily', note: 'keep', shortsBanned: true }];
+  saveData(file, old);
+  const up = loadData(file);
+  assert.equal(up.settings.language, 'en');
+  assert.equal(up.settings.simpleMode, true);
+  assert.equal(up.settings.wizard.done, true);
+  assert.equal(up.channels[0].subs, 77);
+  assert.equal(up.channels[0].shortsBanned, true);
+  // chosen Roman Urdu + simple off survive reload (toggle remains an option)
+  up.settings.language = 'ur'; up.settings.simpleMode = false;
+  saveData(file, up);
+  const again = loadData(file);
+  assert.equal(again.settings.language, 'ur');
+  assert.equal(again.settings.simpleMode, false);
+  fs.rmSync(dir, { recursive: true, force: true });
+  // renderer ships the simple home + wizard + advanced hub
+  const html = fs.readFileSync(path.join(__dirname, '..', 'renderer', 'index.html'), 'utf8');
+  const app = fs.readFileSync(path.join(__dirname, '..', 'renderer', 'app.js'), 'utf8');
+  assert.ok(html.includes('screen-home') && html.includes('screen-advanced') && html.includes('wizard-backdrop'));
+  assert.ok(app.includes('renderHome') && app.includes('renderWizard') && app.includes('Explore niches'));
 });

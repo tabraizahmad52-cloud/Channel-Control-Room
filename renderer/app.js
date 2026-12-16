@@ -49,7 +49,14 @@ function scoreNiche(scores) {
 async function persist() { await window.ccr.saveData(S.data); updateStatusBar(); }
 
 const CHANGELOG = [
-  { version: '1.1.0', date: 'December 2026', title: 'Professional polish + scored niche board', changes: [
+  { version: '1.2.0', date: 'December 2026', title: 'Simple Mode — easy tool, plain English', changes: [
+    'The tool is simple now: first launch walks you through setup step by step (first channel, folder) in plain English.',
+    'Home screen has only 3 big buttons: Today, Add a channel, Explore niches.',
+    'Language: simple English by default; Roman Urdu is available as an option in Settings.',
+    'Hard things (Automation, API keys, Quality Gate, Verdicts, Learn) now live under Advanced.',
+    'Every screen starts with one plain line: what this screen is for.',
+    'Everything else is unchanged — channels, videos, numbers and keys are untouched.' ] },
+  { version: '1.2.0', date: 'December 2026', title: 'Professional polish + scored niche board', changes: [
     'New app icon, splash screen, header with version, and a status bar (work folder, connected accounts, last automation result).',
     'Consistent design system: sidebar navigation with active states and shortcut hints, toasts, confirmation dialogs, empty states with guidance, and tooltips on key controls.',
     'Keyboard shortcuts: Ctrl+1 to Ctrl+9 switch screens, Ctrl+L shows/hides the Process Log.',
@@ -152,6 +159,202 @@ function updateStatusBar() {
 }
 async function refreshKeys() { const st = await window.ccr.getState(); S.keys = st.keys; }
 
+
+// ---------- Simple Mode v1.2.0: plain English first, Roman Urdu optional ----------
+const STRINGS = {
+  ur: { home:'Home', channels:'Mere Channels', queue:'Videos ki List', niches:'Nayi Niche', advanced:'Advanced', settings:'Settings',
+    today:'Aaj kya hai', todaySub:'Aaj konsi video jayegi aur kya baqi hai — aik nazar me dekho.',
+    addChannel:'Channel add karo', addChannelSub:'Apna YouTube, Facebook, Instagram, TikTok ya X account yahan joro.',
+    seeNiche:'Nayi niche dekho', seeNicheSub:'Naya channel banane se pehle dekho konsa topic chalega.',
+    welcome:'Khush aamdeed!', welcomeSub:'Ye tool tumhare saare channels aik jagah sambhalta hai. Sirf 2 minute ka setup hai.',
+    firstChannel:'Pehla channel add karo', channelName:'Channel ka naam', handle:'Handle (masalan @MeraChannel)',
+    saveNext:'Save karo, aage badho', skip:'Abhi chhor do', back:'Peeche',
+    chooseFolder:'Apna folder chuno', folderSub:'Videos aur files is folder me save hongi. Apni hard drive ka koi folder chuno.',
+    folderPick:'Folder chuno', done:'Ho gaya!', doneSub:'Setup mukammal hai. Ab Home se shuru karo.', start:'Shuru karo',
+    resumeSetup:'Setup pura karo', resumeSub:'Pehla channel aur folder reh gaya tha — yahan se pura karo.',
+    language:'Zubaan / Language', simpleMode:'Simple Mode (asaan screen)',
+    todayBoard:'Aaj ka board', noChannels:'Abhi koi channel add nahi hua.',
+    goingPublic:'Public hone wali videos', inQueue:'List me videos', totalChannels:'Kul channels',
+    settingsSub:'Folder, zubaan aur backup — bas yehi zaroori cheezein yahan hain.',
+    queueSub:'Har video kis stage par hai, yahan dekho aur aage badhao.',
+    nichesSub:'Naya topic score karke dekho ke channel banana chahiye ya nahi.',
+    channelsSub:'Tumhare saare accounts yahan hain. Har account bilkul alag hai.',
+    advancedSub:'Ye cheezein roz nahi chahiye hoti. Jab zaroorat ho, yahan se kholo.' },
+  en: { home:'Home', channels:'My Channels', queue:'Video Queue', niches:'New Niches', advanced:'Advanced', settings:'Settings',
+    today:'Today', todaySub:'Which videos go public and what is left — at a glance.',
+    addChannel:'Add a channel', addChannelSub:'Attach your YouTube, Facebook, Instagram, TikTok or X account here.',
+    seeNiche:'Explore niches', seeNicheSub:'Before creating a channel, check which topic can work.',
+    welcome:'Welcome!', welcomeSub:'This tool manages all your channels in one place. Setup takes 2 minutes.',
+    firstChannel:'Add your first channel', channelName:'Channel name', handle:'Handle (e.g. @MyChannel)',
+    saveNext:'Save and continue', skip:'Skip for now', back:'Back',
+    chooseFolder:'Choose your folder', folderSub:'Videos and files will be saved in this folder. Pick any folder on your hard drive.',
+    folderPick:'Choose folder', done:'Done!', doneSub:'Setup is complete. Start from Home.', start:'Get started',
+    resumeSetup:'Finish setup', resumeSub:'First channel and folder are still pending — finish here.',
+    language:'Language / Zubaan', simpleMode:'Simple Mode (easy screens)',
+    todayBoard:"Today's board", noChannels:'No channel added yet.',
+    goingPublic:'Videos going public', inQueue:'Videos in queue', totalChannels:'Total channels',
+    settingsSub:'Folder, language and backup — only the essentials live here.',
+    queueSub:'See which stage each video is at, and move it forward.',
+    nichesSub:'Score a new topic and decide if a channel is worth creating.',
+    channelsSub:'All your accounts live here. Every account is fully separate.',
+    advancedSub:'You do not need these every day. Open them here when required.' }
+};
+const SCREEN_HELP = {
+  home:'What this screen is for: start the 3 main jobs here — today, add a channel, explore niches.',
+  dashboard:'What this screen is for: all your channels and their numbers live here.',
+  queue:'What this screen is for: see which stage each video is at, and move it forward.',
+  niches:'What this screen is for: score a new topic first, then create the channel.',
+  advanced:'What this screen is for: extra options you do not need every day are kept here.',
+  settings:'What this screen is for: folder, language and backup are set here.',
+  automation:'What this screen is for: AI script/research work happens here. (Advanced)',
+  accounts:'What this screen is for: your own API keys go here. Never a password. (Advanced)',
+  quality:'What this screen is for: the fixed video quality rules live here. (Advanced)',
+  verdicts:'What this screen is for: pass/fail 48 hours after a video goes public. (Advanced)',
+  learn:'What this screen is for: the guide to learn this tool. (Advanced)',
+  about:'What this screen is for: app version and what is new. (Advanced)' };
+const lang = () => (S && S.data && S.data.settings && S.data.settings.language === 'ur') ? 'ur' : 'en';
+const t = (key) => (STRINGS[lang()] && STRINGS[lang()][key]) || STRINGS.en[key] || key;
+const simpleOn = () => !(S && S.data && S.data.settings && S.data.settings.simpleMode === false);
+const wizardState = () => {
+  const w = (S.data.settings && S.data.settings.wizard) || {};
+  return { step: Math.min(3, Math.max(0, Number(w.step) || 0)), done: !!w.done, skipped: !!w.skipped, platform: w.platform || 'youtube' };
+};
+async function setWizard(w) { S.data.settings.wizard = w; await persist(); }
+function applyLanguage() {
+  document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
+  const ur = $('#lang-ur'); const en = $('#lang-en');
+  if (ur && en) { ur.classList.toggle('active', lang() === 'ur'); en.classList.toggle('active', lang() === 'en'); }
+  const grp = $('#nav-advanced-group');
+  if (grp) grp.classList.toggle('hidden', simpleOn());
+  document.body.classList.toggle('simple-mode', simpleOn());
+}
+async function setLanguage(next) {
+  S.data.settings.language = next === 'en' ? 'en' : 'ur';
+  await persist(); applyLanguage();
+  const cur = document.querySelector('#nav button.active');
+  showScreen(cur ? cur.dataset.screen : 'home');
+  if (!$('#wizard-backdrop').classList.contains('hidden')) renderWizard();
+}
+function helpBanner(screen) {
+  const line = SCREEN_HELP[screen];
+  if (!line) return;
+  const el = $('#screen-' + screen);
+  if (!el || el.querySelector('.help-line')) return;
+  const div = document.createElement('div');
+  div.className = 'help-line';
+  div.innerHTML = `<span>${esc(line)}</span><button class="help-q" title="${esc(line)}" aria-label="Madad / Help">?</button>`;
+  div.querySelector('.help-q').onclick = () => toast(line);
+  el.prepend(div);
+}
+
+// ---------- First-run wizard (skippable, resumable) ----------
+function renderWizard() {
+  const w = wizardState();
+  const box = $('#wizard');
+  const dots = [0, 1, 2, 3].map((i) => `<span class="wiz-dot ${i === w.step ? 'on' : ''}"></span>`).join('');
+  const langRow = `<div class="lang-toggle wiz-lang"><button id="wiz-ur" class="${lang() === 'ur' ? 'active' : ''}">Roman Urdu</button><button id="wiz-en" class="${lang() === 'en' ? 'active' : ''}">English</button></div>`;
+  let body = '';
+  if (w.step === 0) {
+    body = `<div class="wiz-emoji">👋</div><h1>${esc(t('welcome'))}</h1><p class="wiz-sub">${esc(t('welcomeSub'))}</p>${langRow}
+      <button class="btn wiz-big" id="wiz-next">${esc(t('start'))} →</button>`;
+  } else if (w.step === 1) {
+    body = `<h1>${esc(t('firstChannel'))}</h1><p class="wiz-sub">${esc(t('addChannelSub'))}</p>
+      <div class="wiz-platforms">${platforms().map((p) => `<button class="wiz-platform ${w.platform === p.id ? 'on' : ''}" data-platform="${p.id}"><span class="wiz-p-ic">${esc(p.icon)}</span>${esc(p.name)}</button>`).join('')}</div>
+      <label>${esc(t('channelName'))}</label><input id="wiz-name" class="wiz-input" placeholder="e.g. My Channel">
+      <label>${esc(t('handle'))}</label><input id="wiz-handle" class="wiz-input" placeholder="@MyChannel">
+      <button class="btn wiz-big" id="wiz-save-channel">${esc(t('saveNext'))} →</button>`;
+  } else if (w.step === 2) {
+    body = `<div class="wiz-emoji">📁</div><h1>${esc(t('chooseFolder'))}</h1><p class="wiz-sub">${esc(t('folderSub'))}</p>
+      <div class="meta" id="wiz-folder-now">${esc(S.data.settings.workFolder || '—')}</div>
+      <button class="btn wiz-big" id="wiz-folder">${esc(t('folderPick'))}</button>
+      <button class="ghost wiz-big2" id="wiz-next">${esc(t('saveNext'))} →</button>`;
+  } else {
+    body = `<div class="wiz-emoji">✔</div><h1>${esc(t('done'))}</h1><p class="wiz-sub">${esc(t('doneSub'))}</p>
+      <button class="btn wiz-big" id="wiz-finish">${esc(t('start'))} →</button>`;
+  }
+  box.innerHTML = `<div class="wiz-dots">${dots}</div>${body}
+    <div class="wiz-foot">${w.step > 0 && w.step < 3 ? `<button class="ghost" id="wiz-back">← ${esc(t('back'))}</button>` : '<span></span>'}
+    ${w.step < 3 ? `<button class="ghost" id="wiz-skip">${esc(t('skip'))}</button>` : '<span></span>'}</div>`;
+  const on = (id, fn) => { const el = $(id); if (el) el.onclick = fn; };
+  on('#wiz-ur', () => setLanguage('ur'));
+  on('#wiz-en', () => setLanguage('en'));
+  on('#wiz-skip', async () => { await setWizard({ ...w, skipped: true }); closeWizard(); showScreen('home'); });
+  on('#wiz-back', async () => { await setWizard({ ...w, step: Math.max(0, w.step - 1) }); renderWizard(); });
+  on('#wiz-next', async () => {
+    const step = Math.min(3, w.step + 1);
+    await setWizard({ ...w, step, done: step === 3, skipped: false });
+    renderWizard();
+  });
+  box.querySelectorAll('.wiz-platform').forEach((b) => {
+    b.onclick = async () => { await setWizard({ ...wizardState(), platform: b.dataset.platform }); renderWizard(); };
+  });
+  on('#wiz-save-channel', async () => {
+    const name = $('#wiz-name').value.trim();
+    if (!name) { toast(lang() === 'ur' ? 'Pehle channel ka naam likho.' : 'Type the channel name first.', 'error'); $('#wiz-name').focus(); return; }
+    S.data.channels.push({ id: uid(), platform: wizardState().platform, name, handle: $('#wiz-handle').value.trim(),
+      niche: '', status: 'Paused', videos: 0, views: 0, subs: 0, publicTime: '21:00 daily', shortsBanned: false,
+      note: lang() === 'ur' ? 'Naya channel — setup se add hua.' : 'New channel — added in setup.' });
+    await persist(); refreshSwitcher();
+    toast(`${t('addChannel')}: ${name} ✔`);
+    await setWizard({ ...wizardState(), step: 2, skipped: false });
+    renderWizard();
+  });
+  on('#wiz-folder', async () => {
+    const r = await window.ccr.chooseFolder();
+    if (r && r.ok) { S.data.settings.workFolder = r.folder; await persist(); updateStatusBar(); renderWizard(); }
+  });
+  on('#wiz-finish', async () => { await setWizard({ ...wizardState(), step: 3, done: true, skipped: false }); closeWizard(); showScreen('home'); });
+}
+function openWizard() { $('#wizard-backdrop').classList.remove('hidden'); renderWizard(); }
+function closeWizard() { $('#wizard-backdrop').classList.add('hidden'); }
+
+// ---------- Simple Home: only 3 big actions ----------
+function renderHome() {
+  const el = $('#screen-home');
+  const w = wizardState();
+  const today = inWorkspace(S.data.queue).filter((q) => ['Scheduled', 'Public'].includes(q.stage));
+  el.innerHTML = `<h1>${esc(t('home'))}</h1>
+    ${(!w.done && w.skipped) ? `<div class="resume-banner"><div><b>${esc(t('resumeSetup'))}</b><div class="small">${esc(t('resumeSub'))}</div></div>
+      <button class="btn" id="home-resume">${esc(t('resumeSetup'))} →</button></div>` : ''}
+    <div class="home-actions">
+      <button class="home-action" id="home-today"><span class="home-ic">☀</span><b>${esc(t('today'))}</b><span>${esc(t('todaySub'))}</span></button>
+      <button class="home-action" id="home-add"><span class="home-ic">＋</span><b>${esc(t('addChannel'))}</b><span>${esc(t('addChannelSub'))}</span></button>
+      <button class="home-action" id="home-niche"><span class="home-ic">◎</span><b>${esc(t('seeNiche'))}</b><span>${esc(t('seeNicheSub'))}</span></button>
+    </div>
+    <h2>${esc(t('todayBoard'))}</h2>
+    <div class="grid">
+      <div class="card"><div class="nums"><div><b>${visibleAccounts().length}</b><span>${esc(t('totalChannels'))}</span></div>
+      <div><b>${S.data.queue.length}</b><span>${esc(t('inQueue'))}</span></div>
+      <div><b>${today.length}</b><span>${esc(t('goingPublic'))}</span></div></div>
+      ${visibleAccounts().length ? `<p class="note">${visibleAccounts().map((c) => `${esc(platformOf(c.platform || 'youtube').icon)} ${esc(c.name)}`).join(' · ')}</p>` : `<p class="note">${esc(t('noChannels'))}</p>`}
+      </div>
+      ${today.map((q) => `<div class="card"><h3>${esc(channelName(q.channelId))}</h3><p class="note">${esc(q.title)}</p><div class="meta"><span class="stage">${esc(q.stage)}</span> ${esc(q.due || '')}</div></div>`).join('')}
+    </div>`;
+  const resume = $('#home-resume');
+  if (resume) resume.onclick = async () => { await setWizard({ ...wizardState(), skipped: false }); openWizard(); };
+  $('#home-today').onclick = () => showScreen('dashboard');
+  $('#home-add').onclick = () => { showScreen('dashboard'); setTimeout(() => { const n = $('#nc-name'); if (n) { n.scrollIntoView({ behavior: 'smooth', block: 'center' }); n.focus(); } }, 60); };
+  $('#home-niche').onclick = () => showScreen('niches');
+}
+
+// ---------- Advanced hub ----------
+function renderAdvanced() {
+  const el = $('#screen-advanced');
+  const items = [
+    ['automation', '▶', 'Automation', 'AI se script / research ka kaam.'],
+    ['accounts', '⚿', 'Accounts / API keys', 'Tumhari apni API keys yahan lagti hain.'],
+    ['quality', '✓', 'Quality Gate', 'Video quality ke pakke rules.'],
+    ['verdicts', '⚖', '48h Verdicts', 'Video pass ya fail — 48 ghante baad ka faisla.'],
+    ['learn', '✎', 'Learn', 'Tool seekhne ki guide.'],
+    ['about', 'ⓘ', 'About', 'Version aur kya naya aaya.']
+  ];
+  el.innerHTML = `<h1>${esc(t('advanced'))}</h1><p class="sub">${esc(t('advancedSub'))}</p>
+    <div class="home-actions">${items.map(([screen, icon, title, sub]) =>
+      `<button class="home-action adv-action" data-go="${screen}"><span class="home-ic">${icon}</span><b>${esc(title)}</b><span>${esc(sub)}</span></button>`).join('')}
+    </div>`;
+  el.querySelectorAll('.adv-action').forEach((b) => { b.onclick = () => showScreen(b.dataset.go); });
+}
+
 // ---------- Process log ----------
 function addLog(entry) {
   const body = $('#logbody');
@@ -177,25 +380,29 @@ $('#log-toggle').onclick = (e) => {
 };
 
 // ---------- Navigation ----------
-const SCREEN_TITLES = { dashboard: 'Dashboard', accounts: 'Accounts', queue: 'Queue / Workflow', automation: 'Automation', niches: 'Niche Research', verdicts: '48h Verdicts', learn: 'Learn', settings: 'Settings', quality: 'Quality Gate', about: 'About' };
+const screenTitle = (name) => ({ home: t('home'), dashboard: t('channels'), queue: t('queue'), niches: t('niches'), advanced: t('advanced'), settings: t('settings'),
+  accounts: 'Accounts / API keys', automation: 'Automation', verdicts: '48h Verdicts', learn: 'Learn', quality: 'Quality Gate', about: 'About' }[name] || name);
 function showScreen(name) {
-  document.querySelectorAll('#nav button').forEach((x) => x.classList.toggle('active', x.dataset.screen === name));
+  const ADVANCED = ['automation', 'accounts', 'quality', 'verdicts', 'learn', 'about'];
+  document.querySelectorAll('#nav button').forEach((x) => x.classList.toggle('active',
+    x.dataset.screen === name || (simpleOn() && x.dataset.screen === 'advanced' && ADVANCED.includes(name))));
   document.querySelectorAll('.screen').forEach((s) => s.classList.add('hidden'));
   $('#screen-' + name).classList.remove('hidden');
-  $('#top-screen').textContent = SCREEN_TITLES[name] || name;
+  $('#top-screen').textContent = screenTitle(name);
   render(name);
 }
 document.querySelectorAll('#nav button').forEach((b) => { b.onclick = () => showScreen(b.dataset.screen); });
 document.addEventListener('keydown', (e) => {
   if (!(e.ctrlKey || e.metaKey)) return;
-  const order = ['dashboard', 'accounts', 'queue', 'automation', 'niches', 'verdicts', 'learn', 'settings', 'quality', 'about'];
+  const order = ['home', 'dashboard', 'queue', 'niches', 'advanced', 'settings', 'automation', 'accounts', 'quality'];
   if (e.key >= '1' && e.key <= '9') { e.preventDefault(); showScreen(order[Number(e.key) - 1]); }
   else if (e.key === '0') { e.preventDefault(); showScreen('about'); }
   else if (e.key.toLowerCase() === 'l') { e.preventDefault(); $('#log-toggle').click(); }
 });
 
 function render(screen) {
-  ({ dashboard: renderDashboard, accounts: renderAccounts, queue: renderQueue, automation: renderAutomation, niches: renderNiches, verdicts: renderVerdicts, learn: renderLearn, settings: renderSettings, quality: renderQuality, about: renderAbout }[screen] || renderDashboard)();
+  ({ home: renderHome, advanced: renderAdvanced, dashboard: renderDashboard, accounts: renderAccounts, queue: renderQueue, automation: renderAutomation, niches: renderNiches, verdicts: renderVerdicts, learn: renderLearn, settings: renderSettings, quality: renderQuality, about: renderAbout }[screen] || renderHome)();
+  helpBanner(screen);
 }
 
 // ---------- Dashboard ----------
@@ -207,7 +414,7 @@ function renderDashboard() {
     const aud = list.reduce((a, c) => a + (Number(c.subs) || 0), 0);
     return `<span class="stage" title="${esc(p.rules)}">${esc(p.icon)} ${esc(p.name)}: <b>${list.length}</b> account${list.length === 1 ? '' : 's'} · ${aud.toLocaleString()} ${esc(p.audienceLabel.toLowerCase())}</span>`;
   }).join(' ');
-  el.innerHTML = `<h1>Dashboard</h1>
+  el.innerHTML = `<h1>${esc(t('channels'))}</h1><p class="sub">${esc(t('channelsSub'))}</p>
     <div class="scorechips" style="margin:0 0 16px">${chips}</div>
     ${S.data.channels.length ? '' : '<div class="empty"><b>No accounts attached yet — clean starter.</b><br>Attach your first real account below (YouTube, Facebook Page, Instagram, X or TikTok). Each account gets its own workspace: queue, numbers, verdicts and schedule. Nothing here is pre-filled with anyone else data.</div>'}
     <p class="sub">Your real channels, public numbers only. Impressions, CTR and watch time live in YouTube Studio — this app never invents them. Edit any number and press Save on the card.</p>
@@ -402,7 +609,7 @@ function renderAccounts() {
 // ---------- Queue ----------
 function renderQueue() {
   const el = $('#screen-queue');
-  el.innerHTML = `<h1>Queue / Workflow</h1>
+  el.innerHTML = `<h1>${esc(t('queue'))}</h1><p class="sub">${esc(t('queueSub'))}</p>
     <p class="sub">Every video moves through the same stages: ${STAGES.join(' → ')}. Move an item only when that stage is truly done and checked.</p>
     ${inWorkspace(S.data.queue).length ? '' : '<div class="empty"><b>The queue is empty.</b><br>Add your first video below — give it a channel, a title and the stage it is really at.</div>'}
     <table><thead><tr><th>Platform</th><th>Channel</th><th>Video</th><th>Stage</th><th>Quality (never buried)</th><th>Due</th><th>Note</th><th>Move</th></tr></thead>
@@ -593,7 +800,7 @@ function renderAutomation() {
 function renderNiches() {
   const el = $('#screen-niches');
   const sorted = [...S.data.niches].sort((a, b) => b.total - a.total);
-  el.innerHTML = `<h1>Niche Research</h1>
+  el.innerHTML = `<h1>${esc(t('niches'))}</h1><p class="sub">${esc(t('nichesSub'))}</p>
     <p class="sub">Score every idea before a channel exists. 19+/25 with policy safety 3+ = TEST with 2-3 videos and a written pass bar. Safety 2 caps the verdict at HOLD; safety 1 = REJECT, whatever the total says. Scores are evidence-based estimates, never guarantees.</p>
     <div class="card">
       <label>Niche idea</label><input id="ni-name" placeholder="e.g. Senior home-safety fixes, explained simply">
@@ -744,9 +951,15 @@ function renderLearn() {
 // ---------- Settings ----------
 function renderSettings() {
   const el = $('#screen-settings');
-  el.innerHTML = `<h1>Settings</h1>
+  el.innerHTML = `<h1>${esc(t('settings'))}</h1><p class="sub">${esc(t('settingsSub'))}</p>
     <p class="sub">Your hard drive, your data. Nothing leaves this computer except the API calls you start yourself.</p>
     <div class="card">
+      <h3>${esc(t('language'))}</h3>
+      <div class="lang-toggle"><button id="st-lang-ur" class="${lang() === 'ur' ? 'active' : ''}">Roman Urdu</button><button id="st-lang-en" class="${lang() === 'en' ? 'active' : ''}">English</button></div>
+      <label style="display:flex;gap:8px;align-items:center;margin-top:16px"><input type="checkbox" id="st-simple" ${simpleOn() ? 'checked' : ''} style="width:auto"> ${esc(t('simpleMode'))}</label>
+      <div style="margin-top:14px"><button class="ghost" id="st-wizard">${esc(t('resumeSetup'))}</button></div>
+    </div>
+    <div class="card" style="margin-top:16px">
       <h3>Work folder</h3>
       <p class="note">Automation outputs, downloads and upload staging go here. Pick a folder with plenty of space, for example <b>D:\\ChannelControlRoom</b>.</p>
       <div class="meta">Current: <b>${esc(S.data.settings.workFolder || 'not chosen yet')}</b></div>
@@ -766,7 +979,7 @@ function renderSettings() {
     <div class="card" style="margin-top:16px">
       <h3>Updates — install once, update by version</h3>
       <p class="note">This app is installed once. New versions arrive as updates: the app checks on launch, downloads in the background (progress in the Process Log and status bar), and asks before restarting. Your channels, queue, verdicts and API keys are never touched by an update.</p>
-      <div class="meta">Installed version: <b>v${esc(S.version || '1.1.0')}</b><br>
+      <div class="meta">Installed version: <b>v${esc(S.version || '1.2.0')}</b><br>
       <span class="${S.update && S.update.configured ? 'ok' : 'warn'}">${esc(S.update ? S.update.statusText : 'Update feed: not configured yet.')}</span></div>
       <label>Update feed URL (hosting folder with latest.yml + installer)</label>
       <input id="st-feed" value="${esc((S.update && S.update.feedUrl) || '')}" placeholder="${esc((S.update && S.update.placeholderFeedUrl) || 'https://updates.example.com/channel-control-room/')}">
@@ -780,6 +993,10 @@ function renderSettings() {
       <h3>Where data lives</h3>
       <p class="note">App data (channels, queue, niches, verdicts, encrypted keys) is stored in the Windows app-data folder for "Channel Control Room". Your work folder holds the output files you can see, copy and upload. Export a backup weekly and keep it with your masters.</p>
     </div>`;
+  $('#st-lang-ur').onclick = () => setLanguage('ur');
+  $('#st-lang-en').onclick = () => setLanguage('en');
+  $('#st-simple').onchange = async (e) => { S.data.settings.simpleMode = e.target.checked; await persist(); applyLanguage(); toast(e.target.checked ? 'Simple Mode ON — asaan screen.' : 'Simple Mode OFF — saare options sidebar me.'); };
+  $('#st-wizard').onclick = async () => { await setWizard({ ...wizardState(), skipped: false, done: false, step: 0 }); openWizard(); };
   $('#st-feed-save').onclick = async () => {
     const r = await window.ccr.setUpdateFeed($('#st-feed').value);
     S.update = r.update;
@@ -827,7 +1044,7 @@ function renderQuality() {
 // ---------- About ----------
 function renderAbout() {
   const el = $('#screen-about');
-  const version = (S && S.version) || '1.1.0';
+  const version = (S && S.version) || '1.2.0';
   el.innerHTML = `<h1>About Channel Control Room</h1>
     <p class="sub">Version <b>${esc(version)}</b> · Built for creators · Runs fully locally on this computer.</p>
     <div class="card">
@@ -865,13 +1082,18 @@ function renderAbout() {
 (async () => {
   const bootStart = Date.now();
   S = await window.ccr.getState();
-  const version = S.version || '1.1.0';
+  const version = S.version || '1.2.0';
   $('#brand-version').textContent = 'v' + version;
   $('#top-version').textContent = 'v' + version;
   document.title = 'Channel Control Room v' + version;
   updateStatusBar();
   refreshSwitcher();
-  renderDashboard();
+  applyLanguage();
+  $('#lang-ur').onclick = () => setLanguage('ur');
+  $('#lang-en').onclick = () => setLanguage('en');
+  showScreen('home');
+  const w = wizardState();
+  if (!w.done && !w.skipped) openWizard();
   const wait = Math.max(0, 650 - (Date.now() - bootStart));
   setTimeout(() => $('#splash').classList.add('done'), wait);
 })();
