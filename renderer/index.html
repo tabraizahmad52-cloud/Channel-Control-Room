@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Channel Control Room</title>
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="splash" aria-hidden="true">
+  <img src="icon.png" alt="">
+  <div class="splash-name">Channel Control Room</div>
+  <div class="splash-sub">Loading your channels…</div>
+  <div class="splash-bar"><span></span></div>
+</div>
+<div id="layout">
+  <aside id="sidebar">
+    <div class="brand">
+      <img src="icon.png" alt="Channel Control Room icon">
+      <div>
+        <div class="brand-name">Channel<br>Control Room</div>
+        <div class="brand-ver" id="brand-version">v1.1.0</div>
+      </div>
+    </div>
+    <div class="switcher">
+      <label for="account-switcher">Account workspace</label>
+      <select id="account-switcher" title="Each account is a separate workspace: own queue, numbers and verdicts. All accounts = overview."></select>
+    </div>
+    <nav id="nav" aria-label="Main screens">
+      <button data-screen="dashboard" class="active" title="Dashboard (Ctrl+1)"><span class="nav-ic">▦</span>Dashboard<kbd>Ctrl+1</kbd></button>
+      <button data-screen="accounts" title="Accounts — your own API keys (Ctrl+2)"><span class="nav-ic">⚿</span>Accounts<kbd>Ctrl+2</kbd></button>
+      <button data-screen="queue" title="Queue / Workflow (Ctrl+3)"><span class="nav-ic">☰</span>Queue<kbd>Ctrl+3</kbd></button>
+      <button data-screen="automation" title="Automation runner (Ctrl+4)"><span class="nav-ic">▶</span>Automation<kbd>Ctrl+4</kbd></button>
+      <button data-screen="niches" title="Niche Research (Ctrl+5)"><span class="nav-ic">◎</span>Niche Research<kbd>Ctrl+5</kbd></button>
+      <button data-screen="verdicts" title="48-hour Verdicts (Ctrl+6)"><span class="nav-ic">⚖</span>48h Verdicts<kbd>Ctrl+6</kbd></button>
+      <button data-screen="learn" title="Learn guide (Ctrl+7)"><span class="nav-ic">✎</span>Learn<kbd>Ctrl+7</kbd></button>
+      <button data-screen="settings" title="Settings (Ctrl+8)"><span class="nav-ic">⚙</span>Settings<kbd>Ctrl+8</kbd></button>
+      <button data-screen="quality" title="Quality Profile / Quality Gate (Ctrl+9)"><span class="nav-ic">✓</span>Quality Gate<kbd>Ctrl+9</kbd></button>
+      <button data-screen="about" title="About + Changelog (Ctrl+0)"><span class="nav-ic">ⓘ</span>About<kbd>Ctrl+0</kbd></button>
+    </nav>
+    <div class="side-note">Local app. Your keys and data stay on this computer.<br>Shortcuts: Ctrl+1…9, Ctrl+0 screens · Ctrl+L log</div>
+  </aside>
+  <div id="content">
+    <header id="topbar">
+      <div class="top-title"><img src="icon.png" alt=""><span>Channel Control Room</span><span class="ver-pill" id="top-version">v1.1.0</span></div>
+      <div class="top-screen" id="top-screen">Dashboard</div>
+    </header>
+    <main id="main">
+      <section id="screen-dashboard" class="screen"></section>
+      <section id="screen-accounts" class="screen hidden"></section>
+      <section id="screen-queue" class="screen hidden"></section>
+      <section id="screen-automation" class="screen hidden"></section>
+      <section id="screen-niches" class="screen hidden"></section>
+      <section id="screen-verdicts" class="screen hidden"></section>
+      <section id="screen-learn" class="screen hidden"></section>
+      <section id="screen-settings" class="screen hidden"></section>
+      <section id="screen-quality" class="screen hidden"></section>
+      <section id="screen-about" class="screen hidden"></section>
+    </main>
+  </div>
+</div>
+<div id="statusbar" title="Live status: work folder, connected accounts, last automation result">
+  <span id="st-folder">📁 Work folder: not chosen</span>
+  <span id="st-accounts">⚿ Accounts connected: 0</span>
+  <span id="st-last">▶ Last automation: none yet</span>
+</div>
+<div id="logbar">
+  <div id="loghead">
+    <span>Process Log — every step, in front of your eyes</span>
+    <span>
+      <button id="log-clear" title="Clear the log view (does not delete any files)">Clear</button>
+      <button id="log-toggle" title="Show or hide the Process Log (Ctrl+L)">Hide</button>
+    </span>
+  </div>
+  <div id="logbody"></div>
+</div>
+<div id="toasts" aria-live="polite"></div>
+<div id="modal-backdrop" class="hidden">
+  <div id="modal" role="alertdialog" aria-modal="true" aria-labelledby="modal-title">
+    <h3 id="modal-title">Are you sure?</h3>
+    <p id="modal-body"></p>
+    <div class="modal-actions">
+      <button class="ghost" id="modal-cancel">Cancel</button>
+      <button class="danger" id="modal-ok">Yes, do it</button>
+    </div>
+  </div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

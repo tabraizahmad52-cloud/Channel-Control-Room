@@ -1,0 +1,65 @@
+{
+  "author": "Tabraiz",
+  "build": {
+    "appId": "com.tabraiz.channelcontrolroom",
+    "asar": true,
+    "files": [
+      "main.js",
+      "preload.js",
+      "lib/**/*",
+      "renderer/**/*",
+      "package.json"
+    ],
+    "productName": "Channel Control Room",
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "signAndEditExecutable": false,
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Channel Control Room",
+      "artifactName": "ChannelControlRoom-Setup-${version}.exe",
+      "uninstallDisplayName": "Channel Control Room ${version}",
+      "deleteAppDataOnUninstall": false
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "tabraizahmad52-cloud",
+        "repo": "Channel-Control-Room"
+      }
+    ],
+    "icon": "build/icon.png"
+  },
+  "description": "Channel Control Room \u2014 professional multi-platform channel management for creators: YouTube, Facebook, Instagram, X and TikTok accounts, workflow queue, automation runner, niche research and 48-hour verdicts. Local-first; your data stays on your computer.",
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^24.13.3"
+  },
+  "license": "UNLICENSED",
+  "main": "main.js",
+  "name": "channel-control-room",
+  "private": true,
+  "scripts": {
+    "dist:win": "electron-builder --win nsis",
+    "start": "electron .",
+    "test": "node --test test/smoke.test.js",
+    "postinstall": "node scripts/patch-electron-builder.js"
+  },
+  "version": "1.1.0",
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  }
+}
